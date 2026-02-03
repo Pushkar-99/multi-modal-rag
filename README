@@ -1,112 +1,126 @@
 📖 Project Overview
+The multi-modal-rag-pipeline is a sophisticated Retrieval-Augmented Generation (RAG) system designed to process complex, unstructured documents containing a mixture of text, tables, and images. Utilizing the Unstructured.io library, the pipeline partitions PDF documents, specifically demonstrated with the "Attention Is All You Need" research paper—into atomic elements such as titles, narrative text, formulas, and figure captions. A key feature of this implementation is its ability to handle multi-modal data by extracting images as base64-encoded payloads and inferring structured HTML from complex tables, ensuring that non-textual information remains searchable and contextually relevant.
+
+Architecturally, the project integrates several high-level components for document intelligence and retrieval:
+  • Document Parsing and Chunking: Employs partition_pdf with high-resolution strategies to capture visual and structural data. Documents are subsequently 
+    organized using a chunk_by_title approach to maintain semantic coherence across different sections.
+  • AI-Enhanced Summarization: To bridge the gap between different media types, the pipeline uses Large Language Models (LLMs) like llama3 to generate 
+    comprehensive, searchable descriptions of mixed-content chunks, effectively translating visual data into a text-searchable format.
+  • Vector Database Integration: Uses LangChain and ChromaDB to store and retrieve document embeddings, allowing for efficient semantic search across the 
+    enhanced summaries.
+  • System Dependencies: Requires specialized system-level tools including Poppler for PDF metadata extraction, Tesseract-OCR for processing scanned text     
+    within images, and libmagic for robust file type identification.
+
+This project demonstrates a complete end-to-end workflow for modernizing information retrieval from legacy document formats, making them fully accessible to generative AI applications.
 
 
 🚀 PROJECT SETUP & EXECUTION GUIDE
-Installing and Configuring Python 3.11 on macOS for LangChain & RAG
-To run this project reliably, you must use Python 3.11, as newer versions (3.12+) or system Python (3.9) may cause dependency issues.
+Python 3.11 • LangChain • RAG • Ollama (macOS)
 
-Step 1: Install Python 3.11 using Homebrew
-  brew install python@3.11
-This installs a stable version suitable for LangChain, Chroma, and other RAG dependencies.
+To run this project reliably, you must use Python 3.11.
+Newer versions (3.12+) or the macOS system Python (3.9) may cause dependency issues with LangChain, Chroma, PyYAML, pi-heif, and Unstructured.
 
-Step 2: Verify Homebrew Python installation
-  brew list | grep python
-  brew info python@3.11
-You should see Python 3.11.x listed.
-If yes, Homebrew has installed Python correctly.
+🧰 Prerequisites
+  • macOS (Apple Silicon or Intel)
+  • Homebrew installed
+      brew --version
 
-Step 3: Check which Python your shell is using
-  which python3
-  python --version
-If the output is something like:
-  /usr/bin/python3
-  python3 3.9.6
-It means macOS is still using the system Python, not the Homebrew-installed Python 3.11.
+🐍 Step 1: Install Python 3.11 via Homebrew
+      brew install python@3.11
+This installs a stable Python version compatible with LangChain, Chroma, and RAG tooling.
 
-Step 4: Update your PATH to prioritize Python 3.11
-Add Python 3.11 to the top of your PATH so it is used by default:
-For Apple Silicon (M1/M2/M3):
-  echo 'export PATH="/opt/homebrew/opt/python@3.11/bin:$PATH"' >> ~/.zshrc
-For Intel Macs:
-  echo 'export PATH="/usr/local/opt/python@3.11/bin:$PATH"' >> ~/.zshrc
+🔍 Step 2: Verify Python 3.11 Installation
+      brew list | grep python
+      brew info python@3.11
+✅ You should see Python 3.11.x listed.
 
-Step 5: Reload your shell configuration
-  source ~/.zshrc
+⚠️ Step 3: Check Which Python Your Shell Is Using
+      which python3
+      python3 --version
+If you see:
+      /usr/bin/python3
+      Python 3.9.x
+➡️ Your shell is still using macOS system Python, not Homebrew Python.
 
-Step 6: Verify the active Python version
-  which python3.11
-  python3.11 --version
+🛠️ Step 4: Update PATH to Prioritize Python 3.11
+Add Python 3.11 to the top of your PATH.
+  🍎 Apple Silicon (M1 / M2 / M3)
+      echo 'export PATH="/opt/homebrew/opt/python@3.11/bin:$PATH"' >> ~/.zshrc
+  💻 Intel Macs
+      echo 'export PATH="/usr/local/opt/python@3.11/bin:$PATH"' >> ~/.zshrc
 
+🔄 Step 5: Reload Shell Configuration
+      source ~/.zshrc
+
+✅ Step 6: Verify Active Python Version
+      which python3.11
+      python3.11 --version
 Expected output:
-  /opt/homebrew/opt/python@3.11/bin/python3
-  Python 3.11.x
+      /opt/homebrew/opt/python@3.11/bin/python3.11
+      Python 3.11.x
+🎯 Your shell is now correctly configured.
 
-This confirms your shell now uses Python 3.11.x
+🧪 Step 7: Create a Python 3.11 Virtual Environment
+  ⚠️ Virtual environments are Python-version specific.
+  Always create a new venv when switching Python versions.
+      python3.11 -m venv venv
+      source venv/bin/activate
+      python --version
+Expected:
+Python 3.11.x
 
-Step 7: Create a new virtual environment with Python 3.11
-Important: Existing virtual environments are tied to the old Python version. Always create a new venv:
-  python3.11 -m venv venv
-  source venv/bin/activate
-  python3.11 --version
+📦 Step 8: Install System Dependencies (Required)
+      brew install poppler tesseract libmagic
+Additional dependencies for unstructured
+      brew install libheif
+      brew install pkg-config
 
-Expected output:
-  Python 3.11.x
+📄 Step 9: Install Python Libraries
+  Unstructured (PDF support)
+      pip install -Uq "unstructured[pdf]"
+  Unstructured (ALL document types – optional)
+      pip install -Uq "unstructured[all-docs]"
+  LangChain + Chroma
+      pip install langchain langchain_chroma langchain-community
+  Hugging Face + Embeddings
+      pip install langchain-huggingface transformers sentence-transformers
 
-✅ Notes for Contributors
-Always use Python 3.11 for this project.
-Using Python 3.14 or system Python 3.9 may cause PyYAML, pi-heif, and LangChain installation errors.
-For convenience, you can force Python 3.11 globally with:
-  brew unlink python
-  brew link python@3.11 --force
+🦙 Step 10: Install Ollama
+      brew install ollama
+Verify installation:
+      ollama --version
 
-To upgrade pip inside your venv, run:
-  pip install --upgrade pip
+▶️ Step 11: Start the Ollama Service
+  ⚠️ Ollama must be running before executing the retrieval pipeline.
+  ✅ Option A: Ollama macOS App (Recommended)
+    •  Download from: https://ollama.com/download
+    • Drag Ollama.app to Applications
+    • Open it once
+    • Ollama runs automatically in the background (menu bar icon)
+🖥️ Option B: Terminal (Keep Window Open)
+      ollama serve
 
-1. python3.11 -m venv venv
-To point to he virtual environment, run:
-  source venv/bin/activate
-2. brew install poppler tesseract libmagic
-3. To install unstructured library, first install
-    brew install libheif
-    brew install pkg-config (Optional but recommended)
+📥 Step 12: Pull the Required LLM Model
+      ollama pull llama3
+Verify:
+      ollama list
 
-4. pip install -Uq "unstructured[pdf]" 
-    If you want to deal with different types of files, you can run the command 
-        pip install -Uq "unstructured[all-docs]"
-5. pip install langchain langchain_chroma langchain-community
-6. brew install ollama
+🧪 Step 13: Test the Model (Optional but Recommended)
+      ollama run llama3
+Example prompt:
+      Hello, how are you?
+Exit:
+      Ctrl + D
 
-To verify Ollama installation, first run the ollama serve command in a separate terminal window, then in another terminal window run:
-  ollama serve [in separate terminal window]
-  ollama --version [in another terminal window]
-7. Install huggingface
-  pip install langchain-huggingface transformers sentence-transformers
+📝 Notes for Contributors
+  ✅ Always use Python 3.11
+  ❌ Avoid Python 3.12+, 3.14, or macOS system Python 3.9
+  ⚠️ Common failure points: PyYAML, pi-heif, LangChain, Unstructured
+(Optional) Force Python 3.11 Globally
+      brew unlink python
+      brew link python@3.11 --force
+Upgrade pip inside the venv
+      pip install --upgrade pip
 
-5. Start the Ollama service
---------------------------------------------
-Important: The Ollama server must be running before executing the retrieval pipeline.
-
-  Option A: Using the Ollama macOS App (Recommended)
-    - Download Ollama from: https://ollama.com/download
-    - Drag Ollama.app to Applications
-    - Open Ollama once (a llama icon will appear in the menu bar)
-    - The service will now run automatically in the background.
-
-  Option B: Using Terminal. Keep this terminal window open.
-    ollama serve
-
-6. Pull the required LLM model
---------------------------------------------
-ollama pull llama3
-
-Verify the model is available:
-  ollama list
-
-7. Test the model (optional but recommended)
---------------------------------------------
-Run a quick test to ensure the model is working correctly.
-  ollama run llama3
-  Type a prompt, e.g., "Hello, how are you?"
-  
-Exit using:
-  Ctrl + D
+🎉 Setup Complete!
+You’re now ready to run the LangChain + RAG + Ollama pipeline using a stable and reproducible environment.
